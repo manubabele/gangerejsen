@@ -19,12 +19,11 @@ jobs:
           mkdir -p dist
           cp index.html gangerejsen-card.png dist/
       - name: Upload over SFTP
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
-        with:
-          server: ${{ secrets.OVH_SFTP_HOST }}
-          port: 22
-          username: ${{ secrets.OVH_SFTP_USER }}
-          password: ${{ secrets.OVH_SFTP_PASS }}
-          local_path: ./dist/*
-          remote_path: /home/arcwsoh/www/game
-          sftp_only: true
+        env:
+          SSHPASS: ${{ secrets.OVH_SFTP_PASS }}
+          SFTP_USER: ${{ secrets.OVH_SFTP_USER }}
+          SFTP_HOST: ${{ secrets.OVH_SFTP_HOST }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+          printf '%s\n' '-mkdir www/game' 'put dist/index.html www/game/index.html' 'put dist/gangerejsen-card.png www/game/gangerejsen-card.png' > sftp-batch
+          sshpass -e sftp -o StrictHostKeyChecking=accept-new -P 22 -b sftp-batch "$SFTP_USER@$SFTP_HOST"

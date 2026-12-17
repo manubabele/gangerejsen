@@ -1,0 +1,30 @@
+# Copies the game to democracity.co/game/ on every push to main.
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   OVH_SFTP_HOST  e.g. ftp.cluster129.hosting.ovh.net
+#   OVH_SFTP_USER  the hosting's FTP/SFTP login
+#   OVH_SFTP_PASS  its password
+name: Deploy to democracity.co/game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy-democracity
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the files to publish
+        run: |
+          mkdir -p dist
+          cp index.html gangerejsen-card.png dist/
+      - name: Upload over SFTP
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
+        with:
+          server: ${{ secrets.OVH_SFTP_HOST }}
+          port: 22
+          username: ${{ secrets.OVH_SFTP_USER }}
+          password: ${{ secrets.OVH_SFTP_PASS }}
+          local_path: ./dist/*
+          remote_path: /home/arcwsoh/www/game
+          sftp_only: true
